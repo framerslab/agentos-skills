@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run. A push to master and the release's call
+# each get a group of their own (the run id), so they always finish and never wait on each other.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
